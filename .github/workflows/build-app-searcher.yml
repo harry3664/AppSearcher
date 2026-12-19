@@ -186,7 +186,13 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
-
+        - name: Inspect Android embedding before build
+        run: |
+          pwd
+          ls -la android/app/src/main/
+          ls -la android/app/src/main/kotlin/com/example/app_searcher || true
+          ls -la android/app/src/main/java || true
+          grep -rn "flutterEmbedding\|io\.flutter\.app\|FlutterApplication" android/ || true
       - name: Build release APK
         run: flutter build apk --release
 
