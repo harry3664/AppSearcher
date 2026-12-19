@@ -60,7 +60,7 @@ class MainActivity : FlutterActivity() {
 
         for (app in apps) {
             packageManager.getLaunchIntentForPackage(app.packageName) ?: continue
-            val label = packageManager.getApplicationLabel(app)?.toString() ?: app.packageName
+            val label = packageManager.getApplicationLabel(app).toString()
             val iconDrawable = packageManager.getApplicationIcon(app.packageName)
             val iconBase64 = drawableToBase64(iconDrawable)
 
@@ -72,8 +72,8 @@ class MainActivity : FlutterActivity() {
                 )
             )
         }
-        output.sortBy { (it["name"] as String).lowercase() }
-        return output
+
+        return output.sortedBy { (it["name"] as String).lowercase() }
     }
 
     private fun drawableToBase64(drawable: Drawable): String {
