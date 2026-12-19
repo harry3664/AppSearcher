@@ -178,16 +178,20 @@ jobs:
           }
           EOF
 
-      - name: Debug v1 embedding source
+      - name: Check Android embedding files
         run: |
-          grep -rn "io\.flutter\.app\|FlutterApplication\|v1Embedding\|flutterEmbedding" android/ || true
-          ls -la android/app/src/main/kotlin/com/example/app_searcher || true
+          ls -la android/app/src/main/
+          grep -n "flutterEmbedding" android/app/src/main/AndroidManifest.xml || echo "MISSING flutterEmbedding"
+          grep -rn "io\.flutter\.app\|FlutterApplication" android/ || true
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Build release APK
         run: flutter build apk --release
+
+      - name: Check APK output
+        run: find build -name "*.apk" -ls
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
