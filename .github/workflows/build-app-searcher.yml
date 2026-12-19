@@ -30,11 +30,11 @@ jobs:
           ls -la
           test -f pubspec.yaml
 
-      - name: Scaffold clean Android v2 embedding
-        run: flutter create --platforms=android --org com.example --project-name app_searcher .
-
-      - name: Remove duplicate build.gradle.kts
-        run: rm -f android/app/build.gradle.kts android/build.gradle.kts
+      - name: Reset Android v2 folder cleanly
+        run: |
+          rm -rf android
+          flutter create --platforms=android --org com.example --project-name app_searcher .
+          rm -f android/app/build.gradle.kts android/build.gradle.kts
 
       - name: Apply AndroidManifest with queries and v2 embedding
         run: |
@@ -78,7 +78,7 @@ jobs:
 
       - name: Apply Kotlin MainActivity
         run: |
-          rm -rf android/app/src/main/java/com/example/app_searcher/MainActivity.java
+          rm -rf android/app/src/main/java
           mkdir -p android/app/src/main/kotlin/com/example/app_searcher
           cat << 'EOF' > android/app/src/main/kotlin/com/example/app_searcher/MainActivity.kt
           package com.example.app_searcher
@@ -165,28 +165,4 @@ jobs:
                   } else {
                       val w = if (drawable.intrinsicWidth > 0) drawable.intrinsicWidth else 96
                       val h = if (drawable.intrinsicHeight > 0) drawable.intrinsicHeight else 96
-                      val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                      val canvas = Canvas(bmp)
-                      drawable.setBounds(0, 0, canvas.width, canvas.height)
-                      drawable.draw(canvas)
-                      bmp
-                  }
-                  val stream = ByteArrayOutputStream()
-                  bitmap.compress(Bitmap.CompressFormat.PNG, 80, stream)
-                  return Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
-              }
-          }
-          EOF
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Build release APK
-        run: flutter build apk --release
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-searcher-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 14
+                      val bmp = Bitmap.createBitmap(
