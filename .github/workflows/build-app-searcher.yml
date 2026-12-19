@@ -160,4 +160,45 @@ jobs:
               }
 
               private fun drawableToBase64(drawable: Drawable): String {
-                  val
+                  val bitmap = if (drawable is BitmapDrawable && drawable.bitmap != null) {
+                      drawable.bitmap
+                  } else {
+                      val w = if (drawable.intrinsicWidth > 0) drawable.intrinsicWidth else 96
+                      val h = if (drawable.intrinsicHeight > 0) drawable.intrinsicHeight else 96
+                      val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                      val canvas = Canvas(bmp)
+                      drawable.setBounds(0, 0, canvas.width, canvas.height)
+                      drawable.draw(canvas)
+                      bmp
+                  }
+                  val stream = ByteArrayOutputStream()
+                  bitmap.compress(Bitmap.CompressFormat.PNG, 80, stream)
+                  return Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
+              }
+          }
+          EOF
+
+      - name: Inspect Android embedding before build
+        run: |
+          pwd
+          ls -la android/app/src/main/
+          ls -la android/app/src/main/kotlin/com/example/app_searcher || true
+          ls -la android/app/src/main/java || true
+          grep -rn "flutterEmbedding\|io\.flutter\.app\|FlutterApplication" android/ || true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Check APK output
+        run: find build -name "*.apk" -ls
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-searcher-release-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
+          retention-days: 14
