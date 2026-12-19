@@ -33,6 +33,9 @@ jobs:
       - name: Scaffold clean Android v2 embedding
         run: flutter create --platforms=android --org com.example --project-name app_searcher .
 
+      - name: Remove duplicate build.gradle.kts
+        run: rm -f android/app/build.gradle.kts android/build.gradle.kts
+
       - name: Apply AndroidManifest with queries and v2 embedding
         run: |
           cat << 'EOF' > android/app/src/main/AndroidManifest.xml
@@ -140,7 +143,7 @@ jobs:
 
                   for (app in apps) {
                       packageManager.getLaunchIntentForPackage(app.packageName) ?: continue
-                      val label = packageManager.getApplicationLabel(app)?.toString() ?: app.packageName
+                      val label = packageManager.getApplicationLabel(app).toString()
                       val iconDrawable = packageManager.getApplicationIcon(app.packageName)
                       val iconBase64 = drawableToBase64(iconDrawable)
 
@@ -152,8 +155,8 @@ jobs:
                           )
                       )
                   }
-                  output.sortBy { (it["name"] as String).lowercase() }
-                  return output
+
+                  return output.sortedBy { (it["name"] as String).lowercase() }
               }
 
               private fun drawableToBase64(drawable: Drawable): String {
