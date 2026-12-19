@@ -178,13 +178,16 @@ jobs:
           }
           EOF
 
-      - name: Inspect Android embedding before build
+      - name: Find exact v1 embedding culprit
         run: |
-          pwd
-          ls -la android/app/src/main/
-          ls -la android/app/src/main/kotlin/com/example/app_searcher || true
-          ls -la android/app/src/main/java || true
-          grep -rn "flutterEmbedding\|io\.flutter\.app\|FlutterApplication" android/ || true
+          echo "--- Manifest ---"
+          grep -n "flutterEmbedding" android/app/src/main/AndroidManifest.xml || true
+          echo "--- Java/Kotlin ---"
+          grep -rn "io\.flutter\.app\|FlutterApplication\|Registrar\|PluginRegistry" android/ || true
+          echo "--- Gradle ---"
+          grep -rn "v1Embedding\|flutter\.gradle\|apply from:" android/ || true
+          echo "--- Dirs ---"
+          find android/app/src/main -maxdepth 4 -type f
 
       - name: Install dependencies
         run: flutter pub get
