@@ -47,7 +47,7 @@ class InstalledAppInfo {
 class OpenHistoryEntry {
   final String name;
   final String packageName;
-  final DateTime openedAt;
+  DateTime openedAt;
   int openCount;
 
   OpenHistoryEntry({
@@ -129,9 +129,9 @@ class _AppSearcherHomeState extends State<AppSearcherHome> {
     setState(() => _loading = true);
     try {
       final res = await _channel.invokeMethod<List<dynamic>>('getInstalledApps');
-      final list = (res ?? [])
+      final List<InstalledAppInfo> list = (res ?? [])
           .whereType()
-          .map(InstalledAppInfo.fromMap)
+          .map((e) => InstalledAppInfo.fromMap(e))
           .toList();
       setState(() => _apps = list);
     } on PlatformException catch (e) {
